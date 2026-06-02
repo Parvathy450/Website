@@ -5,11 +5,14 @@ import Hero from './components/Hero';
 import ProductCard from './components/ProductCard';
 import CartOverlay from './components/CartOverlay';
 import AdminPanel from './components/AdminPanel';
+import AuthModal from './components/AuthModal';
+import UserDashboard from './components/UserDashboard';
 import { Phone, MessageCircle, Instagram, MapPin, Mail } from 'lucide-react';
 
 function App() {
   const [activePage, setActivePage] = useState('home');
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const { products, categories, settings, cart, clearCart } = useStore();
 
@@ -40,8 +43,8 @@ function App() {
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
                     className={`px-6 py-2 text-xs uppercase tracking-widest border transition-all ${selectedCategory === cat
-                        ? 'bg-rose-gold text-white border-rose-gold'
-                        : 'border-rose-gold/20 text-gray-600 hover:border-rose-gold'
+                      ? 'bg-rose-gold text-white border-rose-gold'
+                      : 'border-rose-gold/20 text-gray-600 hover:border-rose-gold'
                       }`}
                   >
                     {cat}
@@ -133,12 +136,24 @@ function App() {
       <Navbar
         activePage={activePage}
         setActivePage={setActivePage}
-        toggleCart={() => setIsCartOpen(true)}
+        toggleCart={() => setIsCartOpen(!isCartOpen)}
+        openAuth={() => setIsAuthOpen(true)}
       />
 
-      <main className="animate-fade-in">
+      <main className="animate-fade-in pb-24">
         {renderPage()}
       </main>
+
+      <CartOverlay
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        onCheckout={() => setIsAuthOpen(true)}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+      />
 
       <footer className="bg-white border-t border-rose-gold/10 py-12">
         <div className="max-w-7xl mx-auto px-4 text-center">

@@ -5,25 +5,35 @@ import { useStore } from '../context/StoreContext';
 const AuthModal = ({ isOpen, onClose }) => {
     const [isLogin, setIsLogin] = useState(true);
     const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+    const [error, setError] = useState('');
+    const [message, setMessage] = useState('');
     const { login, signup } = useStore();
 
     if (!isOpen) return null;
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        setError('');
+        setMessage('');
         if (isLogin) {
             if (login(formData.email, formData.password)) {
                 onClose();
             } else {
-                alert('Invalid email or password');
+                setError('Invalid email or password. Please try again.');
             }
         } else {
             if (signup(formData)) {
                 onClose();
             } else {
-                alert('Email already exists');
+                setError('Email already exists. Please use a different email.');
             }
         }
+    };
+
+    const handleSwitch = (loginState) => {
+        setIsLogin(loginState);
+        setError('');
+        setMessage('');
     };
 
     return (
@@ -38,6 +48,18 @@ const AuthModal = ({ isOpen, onClose }) => {
                 <h2 className="text-3xl font-playfair text-center mb-8">
                     {isLogin ? 'Welcome Back' : 'Create Account'}
                 </h2>
+
+                {error && (
+                    <div className="mb-6 p-3 bg-red-50 border border-red-100 text-red-600 text-sm font-lato animate-shake">
+                        {error}
+                    </div>
+                )}
+
+                {message && (
+                    <div className="mb-6 p-3 bg-blue-50 border border-blue-100 text-blue-600 text-sm font-lato">
+                        {message}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {!isLogin && (
@@ -78,6 +100,18 @@ const AuthModal = ({ isOpen, onClose }) => {
                         />
                     </div>
 
+                    {isLogin && (
+                        <div className="flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setMessage('Please contact support@esterboutique.com to reset your password.')}
+                                className="text-xs text-rose-gold/60 hover:text-rose-gold font-lato italic transition-colors"
+                            >
+                                Forgot Password?
+                            </button>
+                        </div>
+                    )}
+
                     <button
                         type="submit"
                         className="w-full bg-rose-gold text-white py-4 uppercase tracking-[0.2em] text-xs font-bold hover:bg-rose-gold/90 transition-all flex items-center justify-center group"
@@ -92,7 +126,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                         <p>
                             New to Ester?{' '}
                             <button
-                                onClick={() => setIsLogin(false)}
+                                onClick={() => handleSwitch(false)}
                                 className="text-rose-gold font-bold hover:underline"
                             >
                                 Create an account
@@ -102,7 +136,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                         <p>
                             Already have an account?{' '}
                             <button
-                                onClick={() => setIsLogin(true)}
+                                onClick={() => handleSwitch(true)}
                                 className="text-rose-gold font-bold hover:underline"
                             >
                                 Log in
